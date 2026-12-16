@@ -1,0 +1,242 @@
+{activeTab === 'sos' && (
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
+        {/* Left Intake Form */}
+        <div className="lg:col-span-6 bg-slate-900/90 border border-slate-800 rounded-2xl p-5 sm:p-6 shadow-xl">
+          <div className="flex flex-wrap items-center justify-between gap-2 mb-4">
+            <div>
+              <h2 className="text-lg sm:text-xl font-bold text-white flex items-center gap-2">
+                <Siren className="w-5 h-5 text-rose-400" />
+                1-Tap 1930 Cyber SOS &amp; Freeze Packet
+              </h2>
+              <p className="text-xs text-slate-400 mt-0.5">
+                Rapidly assemble UTR &amp; beneficiary VPA evidence during the critical Golden
+                Hour.
+              </p>
+            </div>
+
+            <button
+              type="button"
+              onClick={fillSampleSos}
+              className="px-3 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-xs font-semibold text-amber-300 border border-slate-700 transition"
+            >
+              Fill Sample Incident
+            </button>
+          </div>
+
+          <form onSubmit={handleGenerateSosPacket} className="space-y-4">
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+              <div>
+                <label className="block text-xs font-semibold text-slate-300 mb-1">
+                  Complainant Name (Dummy)
+                </label>
+                <input
+                  type="text"
+                  required
+                  value={sosForm.victimName}
+                  onChange={(e) => setSosForm({ ...sosForm, victimName: e.target.value })}
+                  placeholder="e.g. Aarav Sharma"
+                  className="w-full px-3 py-2 rounded-xl bg-slate-950 border border-slate-700 text-sm text-white focus:outline-none focus:border-rose-500"
+                />
+              </div>
+              <div>
+                <label className="block text-xs font-semibold text-slate-300 mb-1">
+                  Your Bank Name
+                </label>
+                <input
+                  type="text"
+                  required
+                  value={sosForm.bankName}
+                  onChange={(e) => setSosForm({ ...sosForm, bankName: e.target.value })}
+                  placeholder="e.g. SBI / HDFC / ICICI"
+                  className="w-full px-3 py-2 rounded-xl bg-slate-950 border border-slate-700 text-sm text-white focus:outline-none focus:border-rose-500"
+                />
+              </div>
+            </div>
+
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+              <div>
+                <label className="block text-xs font-semibold text-slate-300 mb-1">
+                  12-Digit UPI UTR / Ref Number
+                </label>
+                <input
+                  type="text"
+                  required
+                  value={sosForm.utrNumber}
+                  onChange={(e) => setSosForm({ ...sosForm, utrNumber: e.target.value })}
+                  placeholder="e.g. 635190482711"
+                  className="w-full px-3 py-2 rounded-xl bg-slate-950 border border-slate-700 text-sm text-white font-mono focus:outline-none focus:border-rose-500"
+                />
+              </div>
+              <div>
+                <label className="block text-xs font-semibold text-slate-300 mb-1">
+                  Amount Lost (₹ INR)
+                </label>
+                <input
+                  type="number"
+                  required
+                  value={sosForm.amountLost}
+                  onChange={(e) => setSosForm({ ...sosForm, amountLost: e.target.value })}
+                  placeholder="e.g. 14500"
+                  className="w-full px-3 py-2 rounded-xl bg-slate-950 border border-slate-700 text-sm text-white font-mono focus:outline-none focus:border-rose-500"
+                />
+              </div>
+            </div>
+
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+              <div>
+                <label className="block text-xs font-semibold text-slate-300 mb-1">
+                  Scammer UPI ID (VPA)
+                </label>
+                <input
+                  type="text"
+                  required
+                  value={sosForm.scammerVpa}
+                  onChange={(e) => setSosForm({ ...sosForm, scammerVpa: e.target.value })}
+                  placeholder="e.g. fast.refund.kyc@ybl"
+                  className="w-full px-3 py-2 rounded-xl bg-slate-950 border border-slate-700 text-sm text-white font-mono focus:outline-none focus:border-rose-500"
+                />
+              </div>
+              <div>
+                <label className="block text-xs font-semibold text-slate-300 mb-1">
+                  Scam Category
+                </label>
+                <select
+                  value={sosForm.incidentType}
+                  onChange={(e) => setSosForm({ ...sosForm, incidentType: e.target.value })}
+                  className="w-full px-3 py-2 rounded-xl bg-slate-950 border border-slate-700 text-sm text-white focus:outline-none focus:border-rose-500"
+                >
+                  <option>Fake KYC / Collect Request Scam</option>
+                  <option>OLX / Marketplace QR Code Trap</option>
+                  <option>Screen-Sharing / APK Malware</option>
+                  <option>Digital Arrest / Impersonation</option>
+                </select>
+              </div>
+            </div>
+
+            {/* Live Community Threat Ledger Sync Toggle */}
+            <label className="flex items-start gap-3 p-3.5 rounded-xl bg-slate-950 border border-slate-800 cursor-pointer">
+              <input
+                type="checkbox"
+                checked={sosForm.addToCommunityLedger}
+                onChange={(e) =>
+                  setSosForm({ ...sosForm, addToCommunityLedger: e.target.checked })
+                }
+                className="mt-1 rounded border-slate-600 text-rose-500 focus:ring-rose-500"
+              />
+              <div className="text-xs">
+                <span className="font-bold text-white block">
+                  Broadcast Scammer VPA to Live Community Threat Graph
+                </span>
+                <span className="text-slate-400">
+                  Immediately warns other FraudShield users scanning this VPA in Tab 1.
+                </span>
+              </div>
+            </label>
+
+            <button
+              type="submit"
+              className="w-full py-3 px-4 rounded-xl bg-rose-600 hover:bg-rose-500 text-white font-bold text-sm shadow-lg shadow-rose-950/60 flex items-center justify-center gap-2 transition"
+            >
+              <Siren className="w-4 h-4" />
+              Generate 1930 Evidence Packet &amp; Flag VPA
+            </button>
+          </form>
+        </div>
+
+        {/* Right Generated Packet & Golden Hour Action Checklist */}
+        <div className="lg:col-span-6 space-y-5">
+          {/* Golden Hour Freeze Protocol */}
+          <div className="bg-rose-950/40 border border-rose-500/40 rounded-2xl p-4">
+            <div className="flex items-center gap-2 text-rose-300 font-bold text-sm mb-2">
+              <PhoneCall className="w-4 h-4" />
+              Golden-Hour Emergency Checklist (First 60 Minutes)
+            </div>
+            <ol className="list-decimal list-inside text-xs text-rose-100/90 space-y-1.5">
+              <li>
+                Dial <strong>1930</strong> (National Cybercrime Helpline) immediately with your
+                12-digit UTR number to place a lien on the scammer’s account.
+              </li>
+              <li>
+                File the formal complaint at <strong>cybercrime.gov.in</strong> attaching the
+                evidence packet below.
+              </li>
+              <li>
+                Notify your bank’s Nodal Officer within 3 days to preserve zero/limited customer
+                liability under RBI guidelines.
+              </li>
+            </ol>
+          </div>
+
+          {ledgerSyncedBanner && (
+            <div className="p-3.5 rounded-xl bg-emerald-500/15 border border-emerald-500/40 text-xs text-emerald-200 flex items-center justify-between gap-2">
+              <span>
+                <strong>Threat Graph Updated!</strong>{' '}
+                <code className="font-mono">{sosForm.scammerVpa}</code> is now flagged across
+                FraudShield.
+              </span>
+              <button
+                type="button"
+                onClick={() => {
+                  setVpaInput(sosForm.scammerVpa);
+                  setActiveTab('scanner');
+                }}
+                className="shrink-0 px-2.5 py-1 rounded-lg bg-emerald-600 text-white font-bold hover:bg-emerald-500"
+              >
+                Test in Scanner →
+              </button>
+            </div>
+          )}
+
+          {/* Generated Packet Output */}
+          <div className="bg-slate-900 border border-slate-800 rounded-2xl p-5">
+            <div className="flex items-center justify-between gap-2 mb-3">
+              <span className="text-xs font-bold uppercase tracking-wider text-slate-400">
+                Formatted 1930 &amp; Bank Escalation Dossier
+              </span>
+              {generatedPacket && (
+                <div className="flex items-center gap-2">
+                  <button
+                    type="button"
+                    onClick={handleCopyPacket}
+                    className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-xs font-semibold text-white border border-slate-700"
+                  >
+                    {copiedPacket ? (
+                      <>
+                        <Check className="w-3.5 h-3.5 text-emerald-400" />
+                        Copied
+                      </>
+                    ) : (
+                      <>
+                        <Copy className="w-3.5 h-3.5" />
+                        Copy
+                      </>
+                    )}
+                  </button>
+                  <button
+                    type="button"
+                    onClick={handleDownloadPacket}
+                    className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-xs font-semibold text-white"
+                  >
+                    <Download className="w-3.5 h-3.5" />
+                    Download .TXT
+                  </button>
+                </div>
+              )}
+            </div>
+
+            {generatedPacket ? (
+              <pre className="p-4 rounded-xl bg-slate-950 border border-slate-800 text-[11px] sm:text-xs text-emerald-200 font-mono whitespace-pre-wrap overflow-x-auto leading-relaxed">
+                {generatedPacket}
+              </pre>
+            ) : (
+              <div className="p-10 rounded-xl bg-slate-950/70 border border-dashed border-slate-800 text-center text-xs text-slate-500">
+                Fill the incident form (or click &ldquo;Fill Sample Incident&rdquo;) and press{' '}
+                <strong className="text-slate-300">Generate 1930 Evidence Packet</strong> to
+                create a ready-to-submit cybercrime dossier.
+              </div>
+            )}
+          </div>
+        </div>
+      </div>
+    )}
+  </main>

@@ -1,0 +1,134 @@
+{activeTab === 'sms' && (
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
+        <div className="lg:col-span-7 bg-slate-900/80 border border-slate-800 rounded-2xl p-5 sm:p-6 shadow-xl">
+          <h2 className="text-lg sm:text-xl font-bold text-white flex items-center gap-2 mb-1">
+            <MessageSquareWarning className="w-5 h-5 text-amber-400" />
+            SMS, WhatsApp &amp; Phishing Link Inspector
+          </h2>
+          <p className="text-xs sm:text-sm text-slate-400 mb-4">
+            Paste any suspicious payment message, electricity warning, or courier SMS to detect
+            social-engineering triggers and malicious URLs.
+          </p>
+
+          {/* Sample Buttons */}
+          <div className="mb-4">
+            <span className="block text-xs font-semibold uppercase tracking-wider text-slate-400 mb-2">
+              Load Synthetic SMS Test Samples
+            </span>
+            <div className="flex flex-wrap gap-2">
+              {SMS_SAMPLES.map((sample) => (
+                <button
+                  key={sample.id}
+                  type="button"
+                  onClick={() => setSmsText(sample.text)}
+                  className={`px-3 py-1.5 rounded-xl text-xs font-semibold border transition ${
+                    smsText === sample.text
+                      ? 'bg-slate-800 text-white border-emerald-500/60'
+                      : 'bg-slate-950 text-slate-300 border-slate-800 hover:border-slate-700'
+                  }`}
+                >
+                  {sample.label}
+                </button>
+              ))}
+            </div>
+          </div>
+
+          <textarea
+            rows={5}
+            value={smsText}
+            onChange={(e) => setSmsText(e.target.value)}
+            placeholder="Paste suspicious SMS or WhatsApp message here..."
+            className="w-full p-4 rounded-xl bg-slate-950 border border-slate-700 text-sm text-slate-100 leading-relaxed focus:outline-none focus:border-emerald-500"
+          />
+
+          <div className="mt-3 flex items-center justify-between text-xs text-slate-400">
+            <span>NLP Pattern Engine: DistilBERT + Regex Heuristics (Simulated)</span>
+            <button
+              type="button"
+              onClick={() => setSmsText('')}
+              className="text-slate-400 hover:text-white underline"
+            >
+              Clear Text
+            </button>
+          </div>
+        </div>
+
+        {/* Right Analysis Result */}
+        <div className="lg:col-span-5">
+          {smsResult ? (
+            <div
+              className={`rounded-2xl p-6 border shadow-xl ${
+                smsResult.verdict === 'PHISHING'
+                  ? 'bg-gradient-to-b from-rose-950/60 to-slate-900 border-rose-500/50'
+                  : smsResult.verdict === 'SUSPICIOUS'
+                  ? 'bg-gradient-to-b from-amber-950/50 to-slate-900 border-amber-500/50'
+                  : 'bg-gradient-to-b from-emerald-950/50 to-slate-900 border-emerald-500/50'
+              }`}
+            >
+              <div className="flex items-center justify-between mb-4">
+                <span
+                  className={`px-3 py-1 rounded-full text-xs font-bold uppercase tracking-wider ${
+                    smsResult.verdict === 'PHISHING'
+                      ? 'bg-rose-500/20 text-rose-300 border border-rose-500/40'
+                      : smsResult.verdict === 'SUSPICIOUS'
+                      ? 'bg-amber-500/20 text-amber-300 border border-amber-500/40'
+                      : 'bg-emerald-500/20 text-emerald-300 border border-emerald-500/40'
+                  }`}
+                >
+                  {smsResult.verdict === 'PHISHING'
+                    ? 'PHISHING SCAM DETECTED'
+                    : smsResult.verdict === 'SUSPICIOUS'
+                    ? 'SUSPICIOUS MESSAGE'
+                    : 'LOOKS LIKE LEGITIMATE ALERT'}
+                </span>
+                <div className="text-right">
+                  <span className="text-2xl font-extrabold text-white">
+                    {smsResult.score}%
+                  </span>
+                  <span className="block text-[10px] uppercase text-slate-400">
+                    Threat Confidence
+                  </span>
+                </div>
+              </div>
+
+              {smsResult.triggers.length > 0 ? (
+                <div className="space-y-3 mt-4">
+                  <div className="text-xs font-semibold uppercase tracking-wider text-slate-400">
+                    Detected Red-Flag Triggers ({smsResult.triggers.length})
+                  </div>
+                  {smsResult.triggers.map((t, idx) => (
+                    <div
+                      key={idx}
+                      className="p-3.5 rounded-xl bg-slate-950/90 border border-rose-500/30"
+                    >
+                      <div className="text-xs font-bold text-rose-300">{t.label}</div>
+                      <div className="mt-1 inline-block px-2 py-0.5 rounded bg-rose-500/15 text-[11px] font-mono text-rose-200">
+                        Matched: &ldquo;{t.matched}&rdquo;
+                      </div>
+                      <p className="text-xs text-slate-300 mt-1.5">{t.tip}</p>
+                    </div>
+                  ))}
+                </div>
+              ) : (
+                <div className="p-4 rounded-xl bg-slate-950/80 border border-emerald-500/30 text-xs text-emerald-200">
+                  <strong>No Phishing Triggers Found:</strong> This message follows standard
+                  informational bank alert formatting with no external APK downloads or panic
+                  links.
+                </div>
+              )}
+
+              <div className="mt-5 p-3.5 rounded-xl bg-slate-950 border border-slate-800 text-xs text-slate-300">
+                <strong className="text-white block mb-1">Recommended Safe Action:</strong>
+                {smsResult.verdict === 'SAFE'
+                  ? 'No action required unless you do not recognize the transaction. If unrecognized, dial your bank’s official 1800 number.'
+                  : 'Do NOT click any link, do NOT install any .apk file, and do NOT call numbers listed inside the SMS. Forward spam SMS to 1909 (TRAI Chakshu).'}
+              </div>
+            </div>
+          ) : (
+            <div className="bg-slate-900 border border-slate-800 rounded-2xl p-8 text-center text-slate-400 text-sm">
+              Paste or select an SMS sample on the left to inspect for phishing indicators.
+            </div>
+          )}
+        </div>
+      </div>
+    )}

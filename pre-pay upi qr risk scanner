@@ -1,0 +1,416 @@
+------------------------------------------------------------------- */}
+    {activeTab === 'scanner' && (
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
+        {/* LEFT COLUMN: INPUT & PRESETS (7 cols) */}
+        <div className="lg:col-span-7 space-y-6">
+          <div className="bg-slate-900/80 border border-slate-800 rounded-2xl p-5 sm:p-6 shadow-xl">
+            <div className="flex flex-wrap items-center justify-between gap-2 mb-4">
+              <div>
+                <h2 className="text-lg sm:text-xl font-bold text-white flex items-center gap-2">
+                  <ShieldCheck className="w-5 h-5 text-emerald-400" />
+                  {lang === 'hi'
+                    ? 'भुगतान से पहले UPI और QR जोखिम जांच'
+                    : 'Pre-Transaction UPI & QR Risk Analyzer'}
+                </h2>
+                <p className="text-xs sm:text-sm text-slate-400 mt-0.5">
+                  {lang === 'hi'
+                    ? 'पिन डालने से पहले किसी भी UPI ID या QR कोड की सुरक्षा जांचें।'
+                    : 'Inspect VPA entropy, collect-request traps, and community threat graph hits before entering your PIN.'}
+                </p>
+              </div>
+
+              <button
+                type="button"
+                onClick={() => setShowQrModal(true)}
+                className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-xs font-semibold text-emerald-300 border border-slate-700 transition"
+              >
+                <QrCode className="w-4 h-4" />
+                Simulate QR Scan
+              </button>
+            </div>
+
+            {/* Quick-Load Test Presets */}
+            <div className="mb-5">
+              <label className="block text-xs font-semibold uppercase tracking-wider text-slate-400 mb-2">
+                1-Click Hackathon Test Presets
+              </label>
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                {UPI_PRESETS.map((preset) => {
+                  const isSelected = vpaInput.toLowerCase() === preset.vpa.toLowerCase();
+                  return (
+                    <button
+                      key={preset.id}
+                      type="button"
+                      onClick={() => applyPreset(preset)}
+                      className={`text-left p-3 rounded-xl border transition flex items-center justify-between gap-2 ${
+                        isSelected
+                          ? 'bg-slate-800 border-emerald-500/60 shadow-sm'
+                          : 'bg-slate-950/60 border-slate-800 hover:border-slate-700'
+                      }`}
+                    >
+                      <div className="min-w-0">
+                        <div className="text-xs font-bold text-white truncate">
+                          {preset.label}
+                        </div>
+                        <div className="text-[11px] text-slate-400 font-mono truncate">
+                          {preset.vpa}
+                        </div>
+                      </div>
+                      <span
+                        className={`shrink-0 px-2 py-0.5 rounded text-[10px] font-bold ${
+                          preset.tag === 'SAFE'
+                            ? 'bg-emerald-500/15 text-emerald-300 border border-emerald-500/30'
+                            : 'bg-rose-500/15 text-rose-300 border border-rose-500/30'
+                        }`}
+                      >
+                        {preset.tag}
+                      </span>
+                    </button>
+                  );
+                })}
+              </div>
+            </div>
+
+            {/* Form Inputs */}
+            <div className="space-y-4">
+              <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+                <div className="sm:col-span-2">
+                  <label className="block text-xs font-semibold text-slate-300 mb-1.5">
+                    Recipient UPI ID (VPA) or Phone Handle
+                  </label>
+                  <input
+                    type="text"
+                    value={vpaInput}
+                    onChange={(e) => setVpaInput(e.target.value)}
+                    placeholder="e.g. merchant@okicici or rbi.kyc.refund@ybl"
+                    className="w-full px-3.5 py-2.5 rounded-xl bg-slate-950 border border-slate-700 text-sm text-white font-mono focus:outline-none focus:border-emerald-500"
+                  />
+                </div>
+                <div>
+                  <label className="block text-xs font-semibold text-slate-300 mb-1.5">
+                    Amount (₹ INR)
+                  </label>
+                  <input
+                    type="number"
+                    min="1"
+                    value={amountInput}
+                    onChange={(e) => setAmountInput(e.target.value)}
+                    className="w-full px-3.5 py-2.5 rounded-xl bg-slate-950 border border-slate-700 text-sm text-white font-mono focus:outline-none focus:border-emerald-500"
+                  />
+                </div>
+              </div>
+
+              {/* Collect / Receive Money Trap Toggle */}
+              <div className="p-3.5 rounded-xl bg-slate-950/90 border border-slate-800 flex items-center justify-between gap-4">
+                <div>
+                  <div className="text-sm font-semibold text-white">
+                    Is this a &ldquo;Collect / Receive Money&rdquo; request?
+                  </div>
+                  <p className="text-xs text-slate-400">
+                    Scammers send Collect links claiming you will receive cashback or OLX payment.
+                  </p>
+                </div>
+                <button
+                  type="button"
+                  onClick={() => setIsCollectRequest(!isCollectRequest)}
+                  className={`relative inline-flex h-7 w-12 shrink-0 cursor-pointer rounded-full border-2 border-transparent transition-colors duration-200 ease-in-out ${
+                    isCollectRequest ? 'bg-rose-600' : 'bg-slate-700'
+                  }`}
+                  role="switch"
+                  aria-checked={isCollectRequest}
+                >
+                  <span
+                    className={`pointer-events-none inline-block h-6 w-6 transform rounded-full bg-white shadow transition duration-200 ease-in-out ${
+                      isCollectRequest ? 'translate-x-5' : 'translate-x-0'
+                    }`}
+                  />
+                </button>
+              </div>
+
+              {/* Decoded QR URI Strip */}
+              <div className="p-3 rounded-xl bg-slate-950 border border-slate-800/80">
+                <div className="flex items-center justify-between text-[11px] text-slate-400 mb-1">
+                  <span className="font-semibold uppercase tracking-wider">
+                    Decoded UPI Intent URI
+                  </span>
+                  <span className="text-emerald-400 font-mono">Sub-200ms Heuristic + ML</span>
+                </div>
+                <code className="block text-xs text-slate-300 font-mono break-all">
+                  {`upi://${isCollectRequest ? 'collect' : 'pay'}?pa=${
+                    vpaInput || 'unknown'
+                  }&am=${amountInput || '0'}&cu=INR`}
+                </code>
+              </div>
+            </div>
+          </div>
+
+          {/* Live Community Threat Graph Feed */}
+          <div className="bg-slate-900/60 border border-slate-800 rounded-2xl p-5">
+            <div className="flex items-center justify-between mb-3">
+              <h3 className="text-sm font-bold text-white flex items-center gap-2">
+                <Flag className="w-4 h-4 text-rose-400" />
+                Live Community Mule &amp; Scam VPA Ledger
+              </h3>
+              <span className="text-[11px] text-slate-400">
+                Click any VPA to test in scanner
+              </span>
+            </div>
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+              {communityThreats.map((item) => (
+                <button
+                  key={item.vpa}
+                  type="button"
+                  onClick={() => {
+                    setVpaInput(item.vpa);
+                    setIsCollectRequest(true);
+                  }}
+                  className="flex items-center justify-between p-2.5 rounded-xl bg-slate-950/80 hover:bg-slate-800/80 border border-slate-800 text-left transition"
+                >
+                  <div className="min-w-0">
+                    <div className="text-xs font-mono font-semibold text-rose-300 truncate">
+                      {item.vpa}
+                    </div>
+                    <div className="text-[11px] text-slate-400 truncate">
+                      {item.category} • {item.lastReported}
+                    </div>
+                  </div>
+                  <span className="shrink-0 ml-2 px-2 py-0.5 rounded-full text-[10px] font-bold bg-rose-500/15 text-rose-300 border border-rose-500/30">
+                    {item.reports} flags
+                  </span>
+                </button>
+              ))}
+            </div>
+          </div>
+        </div>
+
+        {/* RIGHT COLUMN: RISK GAUGE, VERDICT, VOICE ALERT & GUARDIAN CO-SIGN (5 cols) */}
+        <div className="lg:col-span-5 space-y-6">
+          {/* Verdict & Animated Risk Gauge Card */}
+          <div
+            className={`rounded-2xl p-6 border shadow-xl transition-colors ${
+              scanResult.level === 'DANGER'
+                ? 'bg-gradient-to-b from-rose-950/60 to-slate-900 border-rose-500/50'
+                : scanResult.level === 'WARNING'
+                ? 'bg-gradient-to-b from-amber-950/50 to-slate-900 border-amber-500/50'
+                : 'bg-gradient-to-b from-emerald-950/50 to-slate-900 border-emerald-500/50'
+            }`}
+          >
+            {/* Top Status Banner */}
+            <div className="flex items-center justify-between gap-2 mb-5">
+              <span
+                className={`inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold uppercase tracking-wider ${
+                  scanResult.level === 'DANGER'
+                    ? 'bg-rose-500/20 text-rose-300 border border-rose-500/40'
+                    : scanResult.level === 'WARNING'
+                    ? 'bg-amber-500/20 text-amber-300 border border-amber-500/40'
+                    : 'bg-emerald-500/20 text-emerald-300 border border-emerald-500/40'
+                }`}
+              >
+                {scanResult.level === 'DANGER' && <ShieldAlert className="w-4 h-4" />}
+                {scanResult.level === 'WARNING' && <AlertTriangle className="w-4 h-4" />}
+                {scanResult.level === 'SAFE' && <ShieldCheck className="w-4 h-4" />}
+                {scanResult.level === 'DANGER'
+                  ? lang === 'hi'
+                    ? 'उच्च जोखिम • भुगतान रोकें'
+                    : 'HIGH SCAM RISK • DO NOT PAY'
+                  : scanResult.level === 'WARNING'
+                  ? lang === 'hi'
+                    ? 'संदिग्ध • सावधानी बरतें'
+                    : 'CAUTION • VERIFY RECIPIENT'
+                  : lang === 'hi'
+                  ? 'सुरक्षित लेनदेन'
+                  : 'VERIFIED SAFE TO PROCEED'}
+              </span>
+
+              {/* Web Speech API Voice Button */}
+              <button
+                type="button"
+                onClick={() => (isSpeaking ? stopSpeaking() : speakAlert())}
+                className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-slate-900/90 hover:bg-slate-800 text-xs font-semibold text-white border border-slate-700 transition"
+              >
+                {isSpeaking ? (
+                  <>
+                    <VolumeX className="w-4 h-4 text-rose-400" />
+                    Stop Voice
+                  </>
+                ) : (
+                  <>
+                    <Volume2 className="w-4 h-4 text-emerald-400" />
+                    {lang === 'hi' ? 'हिंदी अलर्ट सुनें' : 'Speak Alert'}
+                  </>
+                )}
+              </button>
+            </div>
+
+            {/* SVG Radial Risk Gauge */}
+            <div className="flex flex-col items-center justify-center my-4">
+              <div className="relative w-48 h-28 flex items-end justify-center">
+                <svg viewBox="0 0 200 110" className="w-full h-full overflow-visible">
+                  {/* Background Arc */}
+                  <path
+                    d="M 20 100 A 80 80 0 0 1 180 100"
+                    fill="none"
+                    stroke="#1e293b"
+                    strokeWidth="16"
+                    strokeLinecap="round"
+                  />
+                  {/* Active Score Arc */}
+                  <path
+                    d="M 20 100 A 80 80 0 0 1 180 100"
+                    fill="none"
+                    stroke={
+                      scanResult.level === 'DANGER'
+                        ? '#f43f5e'
+                        : scanResult.level === 'WARNING'
+                        ? '#f59e0b'
+                        : '#10b981'
+                    }
+                    strokeWidth="16"
+                    strokeLinecap="round"
+                    strokeDasharray="251.2"
+                    strokeDashoffset={251.2 - (251.2 * scanResult.score) / 100}
+                    className="transition-all duration-500 ease-out"
+                  />
+                </svg>
+                <div className="absolute bottom-0 text-center">
+                  <div className="text-4xl font-extrabold text-white tracking-tight">
+                    {scanResult.score}
+                    <span className="text-base font-normal text-slate-400">/100</span>
+                  </div>
+                  <div className="text-[11px] font-semibold uppercase tracking-wider text-slate-400">
+                    Fraud Risk Score
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            {/* Golden Rule Reminder for Collect Requests */}
+            {isCollectRequest && (
+              <div className="mt-4 p-3 rounded-xl bg-rose-500/15 border border-rose-500/40 text-xs text-rose-200 flex items-start gap-2.5">
+                <Lock className="w-4 h-4 text-rose-400 shrink-0 mt-0.5" />
+                <div>
+                  <strong>UPI Golden Rule:</strong>{' '}
+                  {lang === 'hi'
+                    ? 'पैसे प्राप्त करने के लिए कभी भी UPI पिन की आवश्यकता नहीं होती। पिन डालने से आपके खाते से पैसे कट जाएंगे।'
+                    : 'You NEVER enter a UPI PIN to receive money. Approving this Collect request will deduct ₹' +
+                      (Number(amountInput) || 0).toLocaleString('en-IN') +
+                      ' from your account.'}
+                </div>
+              </div>
+            )}
+
+            {/* Feature Breakdown List */}
+            <div className="mt-5 space-y-2.5">
+              <div className="text-xs font-semibold uppercase tracking-wider text-slate-400">
+                Explainable AI Risk Signals
+              </div>
+              {scanResult.reasons.map((reason, idx) => (
+                <div
+                  key={idx}
+                  className="p-3 rounded-xl bg-slate-950/80 border border-slate-800/90 flex items-start gap-2.5"
+                >
+                  {reason.severity === 'critical' || reason.severity === 'high' ? (
+                    <XCircle className="w-4 h-4 text-rose-400 shrink-0 mt-0.5" />
+                  ) : reason.severity === 'medium' ? (
+                    <AlertTriangle className="w-4 h-4 text-amber-400 shrink-0 mt-0.5" />
+                  ) : (
+                    <CheckCircle2 className="w-4 h-4 text-emerald-400 shrink-0 mt-0.5" />
+                  )}
+                  <div>
+                    <div className="text-xs font-bold text-white">{reason.title}</div>
+                    <p className="text-[11px] text-slate-400 mt-0.5 leading-relaxed">
+                      {reason.detail}
+                    </p>
+                  </div>
+                </div>
+              ))}
+            </div>
+          </div>
+
+          {/* SENIOR GUARDIAN CO-SIGN CARD (Triggers when Amount > ₹5,000 OR Risk Score > 60) */}
+          {needsGuardianCoSign && (
+            <div className="bg-slate-900 border-2 border-amber-500/50 rounded-2xl p-5 shadow-lg">
+              <div className="flex items-start justify-between gap-2 mb-3">
+                <div className="flex items-center gap-2.5">
+                  <div className="w-9 h-9 rounded-xl bg-amber-500/20 border border-amber-500/40 flex items-center justify-center">
+                    <UserCheck className="w-5 h-5 text-amber-300" />
+                  </div>
+                  <div>
+                    <h3 className="text-sm font-bold text-white">
+                      Senior Guardian Co-Sign Triggered
+                    </h3>
+                    <p className="text-[11px] text-amber-300">
+                      {Number(amountInput) > 5000 && scanResult.score > 60
+                        ? 'High Risk Score (>60) & High Value (>₹5,000)'
+                        : Number(amountInput) > 5000
+                        ? 'High-Value Transfer (>₹5,000)'
+                        : 'Elevated Scam Risk Score (>60)'}
+                    </p>
+                  </div>
+                </div>
+                <span className="px-2 py-0.5 rounded text-[10px] font-bold bg-amber-500/20 text-amber-200">
+                  FAMILY SHIELD
+                </span>
+              </div>
+
+              <p className="text-xs text-slate-300 leading-relaxed mb-4">
+                To protect vulnerable users from coercion or panic transfers, an instant co-sign
+                request is dispatched to trusted guardian{' '}
+                <strong className="text-white">Rohan Verma (+91-98XXX-XX410)</strong>.
+              </p>
+
+              {guardianStatus === 'pending' && (
+                <div className="grid grid-cols-2 gap-2.5">
+                  <button
+                    type="button"
+                    onClick={() => setGuardianStatus('blocked')}
+                    className="py-2.5 px-3 rounded-xl bg-rose-600 hover:bg-rose-500 text-white text-xs font-bold flex items-center justify-center gap-1.5 transition"
+                  >
+                    <ShieldOff className="w-4 h-4" />
+                    Guardian: Block
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setGuardianStatus('approved')}
+                    className="py-2.5 px-3 rounded-xl bg-slate-800 hover:bg-slate-700 text-emerald-300 border border-slate-700 text-xs font-bold flex items-center justify-center gap-1.5 transition"
+                  >
+                    <CheckCircle2 className="w-4 h-4" />
+                    Guardian: Approve
+                  </button>
+                </div>
+              )}
+
+              {guardianStatus === 'blocked' && (
+                <div className="p-3 rounded-xl bg-rose-500/20 border border-rose-500/40 text-xs text-rose-200 flex items-center justify-between">
+                  <span>
+                    <strong>Transfer Frozen:</strong> Blocked by Trusted Guardian.
+                  </span>
+                  <button
+                    type="button"
+                    onClick={() => setGuardianStatus('pending')}
+                    className="underline font-semibold ml-2"
+                  >
+                    Reset
+                  </button>
+                </div>
+              )}
+
+              {guardianStatus === 'approved' && (
+                <div className="p-3 rounded-xl bg-emerald-500/20 border border-emerald-500/40 text-xs text-emerald-200 flex items-center justify-between">
+                  <span>
+                    <strong>Co-Signed:</strong> Guardian verified recipient safety.
+                  </span>
+                  <button
+                    type="button"
+                    onClick={() => setGuardianStatus('pending')}
+                    className="underline font-semibold ml-2"
+                  >
+                    Reset
+                  </button>
+                </div>
+              )}
+            </div>
+          )}
+        </div>
+      </div>
+    )}
